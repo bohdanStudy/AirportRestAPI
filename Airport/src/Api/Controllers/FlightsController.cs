@@ -1,6 +1,8 @@
 ﻿using Api.Dtos;
+using Api.Modules.Errors;
 using Application.Common.Interfaces.Queries;
 using Application.Flights.Commands;
+using Domain.Flights;
 using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -24,20 +26,18 @@ namespace Api.Controllers
         public async Task<ActionResult<IReadOnlyList<FlightDto>>> GetFlights(CancellationToken cancellationToken)
         {
             var flights = await _flightQueries.GetAll(cancellationToken);
-            var dtos = flights.Select(FlightDto.FromDomainModel).ToList();
-            return Ok(dtos);
+
+            return Ok(flights.Select(FlightDto.FromDomainModel).ToList());
         }
 
         [HttpGet("{id:guid}")]
         public async Task<ActionResult<FlightDto>> GetFlight(Guid id, CancellationToken cancellationToken)
         {
-            var flight = await _flightQueries.GetById(id, cancellationToken);
-            if (flight is null)
-            {
-                return NotFound();
-            }
+            var flight = await _flightQueries.GetById(new FlightId(id), cancellationToken);
 
-            return FlightDto.FromDomainModel(flight);
+            return flight.Match<ActionResult<FlightDto>>(
+                f => FlightDto.FromDomainModel(f),
+                () => NotFound());
         }
 
         [HttpPost]
@@ -54,16 +54,11 @@ namespace Api.Controllers
                 Status = request.Status
             };
 
-            try
-            {
-                var flight = await _flightSender.Send(command, cancellationToken);
-                var dto = FlightDto.FromDomainModel(flight);
-                return CreatedAtAction(nameof(GetFlight), new { id = dto.Id }, dto);
-            }
-            catch (ArgumentException exception)
-            {
-                return Conflict(exception.Message);
-            }
+            var result = await _flightSender.Send(command, cancellationToken);
+
+            return result.Match<ActionResult<FlightDto>>(
+                f => CreatedAtAction(nameof(GetFlight), new { id = f.Id.Value }, FlightDto.FromDomainModel(f)),
+                e => e.ToObjectResult());
         }
 
         [HttpPut("{id:guid}")]
@@ -72,41 +67,31 @@ namespace Api.Controllers
             [FromBody] UpdateFlightDto request,
             CancellationToken cancellationToken)
         {
-            try
+            var command = new UpdateFlightCommand
             {
-                var flight = await _flightSender.Send(new UpdateFlightCommand
-                {
-                    Id = id,
-                    FlightNumber = request.FlightNumber,
-                    Destination = request.Destination,
-                    DepartureTime = request.DepartureTime,
-                    SeatsCount = request.SeatsCount,
-                    Status = request.Status
-                }, cancellationToken);
+                Id = id,
+                FlightNumber = request.FlightNumber,
+                Destination = request.Destination,
+                DepartureTime = request.DepartureTime,
+                SeatsCount = request.SeatsCount,
+                Status = request.Status
+            };
 
-                if (flight is null)
-                {
-                    return NotFound();
-                }
-                var dto = FlightDto.FromDomainModel(flight);
-                return Ok(dto);
-            }
-            catch (ArgumentException exception)
-            {
-                return Conflict(exception.Message);
-            }
+            var result = await _flightSender.Send(command, cancellationToken);
+
+            return result.Match<ActionResult<FlightDto>>(
+                f => FlightDto.FromDomainModel(f),
+                e => e.ToObjectResult());
         }
 
         [HttpDelete("{id:guid}")]
         public async Task<ActionResult> DeleteFlight(Guid id, CancellationToken cancellationToken)
         {
             var deleted = await _flightSender.Send(new DeleteFlightCommand { Id = id }, cancellationToken);
-            if (!deleted)
-            {
-                return NotFound();
-            }
-
-            return NoContent();
+            
+            return deleted.Match<ActionResult>(
+                f => NoContent(),
+                e => e.ToObjectResult());
         }
     }
 }

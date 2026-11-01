@@ -13,7 +13,7 @@ namespace Api.Dtos
     {
         public static FlightDto FromDomainModel(Flight flight)
             => new(
-                flight.Id,
+                flight.Id.Value,
                 flight.FlightNumber,
                 flight.Destination,
                 flight.DepartureTime,

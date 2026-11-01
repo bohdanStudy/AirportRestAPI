@@ -6,7 +6,7 @@ namespace Domain.Flights
 {
     public class Flight
     {
-        public Guid Id { get; }
+        public FlightId Id { get; }
         public string FlightNumber { get; private set; }
         public string Destination { get; private set; }
         public DateTime DepartureTime { get; private set; }
@@ -14,7 +14,7 @@ namespace Domain.Flights
         public FlightStatus Status { get; private set; }
         public DateTime CreatedAt { get; }
 
-        private Flight(Guid id, string flightNumber, string destination, DateTime departureTime, int seatsCount, FlightStatus status, DateTime createdAt)
+        private Flight(FlightId id, string flightNumber, string destination, DateTime departureTime, int seatsCount, FlightStatus status, DateTime createdAt)
         {
             Id = id;
             FlightNumber = flightNumber;
@@ -25,7 +25,7 @@ namespace Domain.Flights
             CreatedAt = createdAt;
         }
 
-        public static Flight New(Guid id, string flightNumber, string destination, DateTime departureTime, int seatsCount, FlightStatus status)
+        public static Flight New(FlightId id, string flightNumber, string destination, DateTime departureTime, int seatsCount, FlightStatus status)
         {
             return new Flight(id, flightNumber, destination, departureTime, seatsCount, status, DateTime.UtcNow);
         }

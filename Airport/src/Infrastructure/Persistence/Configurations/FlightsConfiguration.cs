@@ -13,6 +13,7 @@ namespace Infrastructure.Persistence.Configurations
         public void Configure(EntityTypeBuilder<Flight> builder)
         {
             builder.HasKey(x => x.Id);
+            builder.Property(x => x.Id).HasConversion(x => x.Value, x => new FlightId(x));
 
             builder.Property(x => x.FlightNumber)
                 .HasColumnType("varchar(10)")

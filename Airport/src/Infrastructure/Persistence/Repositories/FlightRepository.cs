@@ -1,6 +1,7 @@
 ﻿using Application.Common.Interfaces.Queries;
 using Application.Common.Interfaces.Repositories;
 using Domain.Flights;
+using LanguageExt;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -35,14 +36,20 @@ namespace Infrastructure.Persistence.Repositories
             return await _dbContext.Flights.ToListAsync(cancellationToken);
         }
 
-        public async Task<Flight?> GetByFlightNumber(string flightNumber, CancellationToken cancellationToken)
+        public async Task<Option<Flight>> GetByFlightNumber(string flightNumber, CancellationToken cancellationToken)
         {
-            return await _dbContext.Flights.FirstOrDefaultAsync(x => x.FlightNumber == flightNumber, cancellationToken);
+            var flight = await _dbContext.Flights
+                .FirstOrDefaultAsync(x => x.FlightNumber == flightNumber, cancellationToken);
+
+            return flight ?? Option<Flight>.None;
         }
 
-        public async Task<Flight?> GetById(Guid id, CancellationToken cancellationToken)
+        public async Task<Option<Flight>> GetById(FlightId id, CancellationToken cancellationToken)
         {
-            return await _dbContext.Flights.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+            var flight = await _dbContext.Flights
+                .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+
+            return flight ?? Option<Flight>.None;
         }
 
         public async Task<Flight> Update(Flight flight, CancellationToken cancellationToken)
