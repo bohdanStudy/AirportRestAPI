@@ -6,12 +6,12 @@ namespace Api
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
             builder.Services.SetupServices();
             builder.Services.AddApplicationServices();
-            builder.Services.AddInfrastructureServices();
+            builder.Services.AddInfrastructureServices(builder.Configuration);
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
             var app = builder.Build();
@@ -20,6 +20,9 @@ namespace Api
                 app.UseSwagger();
                 app.UseSwaggerUI();
             }
+
+            await app.InitialiseDatabaseAsync();
+
             app.UseCors();
             app.MapControllers();
             app.Run();

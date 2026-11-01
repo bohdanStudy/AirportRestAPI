@@ -1,4 +1,5 @@
 ﻿using Infrastructure.Persistence;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
@@ -9,9 +10,9 @@ namespace Infrastructure
     public static class ConfigureInfrastructureServices
     {
         public static void AddInfrastructureServices(this IServiceCollection
-        services)
+        services, IConfiguration configuration)
         {
-            services.AddPersistenceServices();
+            services.AddPersistenceServices(configuration);
         }
     }
 }

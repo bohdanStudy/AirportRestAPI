@@ -1,5 +1,6 @@
 ﻿using Application.Common.Interfaces;
 using Domain.Flights;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -8,43 +9,47 @@ namespace Infrastructure.Persistence.Repositories
 {
     public class FlightRepository : IFlightRepository
     {
-        private readonly List<Flight> _flights = [];
-        public Task<Flight> Add(Flight flight, CancellationToken cancellationToken)
+        private readonly ApplicationDbContext _dbContext;
+
+        public FlightRepository(ApplicationDbContext context)
         {
-            _flights.Add(flight);
-            return Task.FromResult(flight);
+            _dbContext = context;
+        }
+        public async Task<Flight> Add(Flight flight, CancellationToken cancellationToken)
+        {
+            await _dbContext.Flights.AddAsync(flight, cancellationToken);
+            await _dbContext.SaveChangesAsync(cancellationToken);
+
+            return flight;
         }
 
-        public Task Delete(Flight flight, CancellationToken cancellationToken)
+        public async Task Delete(Flight flight, CancellationToken cancellationToken)
         {
-            _flights.Remove(flight);
-            return Task.CompletedTask;
+            _dbContext.Flights.Remove(flight);
+            await _dbContext.SaveChangesAsync(cancellationToken);
         }
 
-        public Task<IReadOnlyList<Flight>> GetAll(CancellationToken cancellationToken)
+        public async Task<IReadOnlyList<Flight>> GetAll(CancellationToken cancellationToken)
         {
-            return Task.FromResult<IReadOnlyList<Flight>>(_flights.ToList());
+            return await _dbContext.Flights.ToListAsync(cancellationToken);
         }
 
-        public Task<Flight?> GetByFlightNumber(string flightNumber, CancellationToken cancellationToken)
+        public async Task<Flight?> GetByFlightNumber(string flightNumber, CancellationToken cancellationToken)
         {
-            return Task.FromResult(_flights.FirstOrDefault(x => x.FlightNumber == flightNumber));
+            return await _dbContext.Flights.FirstOrDefaultAsync(x => x.FlightNumber == flightNumber, cancellationToken);
         }
 
-        public Task<Flight?> GetById(Guid id, CancellationToken cancellationToken)
+        public async Task<Flight?> GetById(Guid id, CancellationToken cancellationToken)
         {
-            return Task.FromResult(_flights.FirstOrDefault(x => x.Id == id));
+            return await _dbContext.Flights.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
         }
 
-        public Task<Flight> Update(Flight flight, CancellationToken cancellationToken)
+        public async Task<Flight> Update(Flight flight, CancellationToken cancellationToken)
         {
-            var index = _flights.FindIndex(x => x.Id == flight.Id);
-            if (index >= 0)
-            {
-                _flights[index] = flight;
-            }
+            _dbContext.Flights.Update(flight);
+            await _dbContext.SaveChangesAsync(cancellationToken);
 
-            return Task.FromResult(flight);
+            return flight;
         }
     }
 }
