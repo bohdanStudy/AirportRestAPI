@@ -1,5 +1,4 @@
 ﻿using Domain.Flights;
-using System.ComponentModel.DataAnnotations;
 
 namespace Api.Dtos
 {
@@ -24,16 +23,16 @@ namespace Api.Dtos
     }
 
     public record CreateFlightDto(
-        [Required, MaxLength(10)] string FlightNumber,
-        [Required, MaxLength(255)] string Destination,
-        [Required] DateTime DepartureTime,
-        [Range(1, 1000)] int SeatsCount,
-        [EnumDataType(typeof(FlightStatus))] FlightStatus Status);
+        string FlightNumber,
+        string Destination,
+        DateTime DepartureTime,
+        int SeatsCount,
+        FlightStatus Status);
 
     public record UpdateFlightDto(
-        [Required, MaxLength(10)] string FlightNumber,
-        [Required, MaxLength(255)] string Destination,
-        [Required] DateTime DepartureTime,
-        [Range(1, 1000)] int SeatsCount,
-        [EnumDataType(typeof(FlightStatus))] FlightStatus Status);
+        string FlightNumber,
+        string Destination,
+        DateTime DepartureTime,
+        int SeatsCount,
+        FlightStatus Status);
 }

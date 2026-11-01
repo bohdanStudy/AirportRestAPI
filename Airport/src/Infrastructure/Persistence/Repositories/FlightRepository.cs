@@ -1,4 +1,5 @@
-﻿using Application.Common.Interfaces;
+﻿using Application.Common.Interfaces.Queries;
+using Application.Common.Interfaces.Repositories;
 using Domain.Flights;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -7,7 +8,7 @@ using System.Text;
 
 namespace Infrastructure.Persistence.Repositories
 {
-    public class FlightRepository : IFlightRepository
+    public class FlightRepository : IFlightRepository, IFlightQueries
     {
         private readonly ApplicationDbContext _dbContext;
 

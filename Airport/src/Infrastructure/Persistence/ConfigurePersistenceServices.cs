@@ -1,4 +1,5 @@
-﻿using Application.Common.Interfaces;
+﻿using Application.Common.Interfaces.Queries;
+using Application.Common.Interfaces.Repositories;
 using Infrastructure.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -39,6 +40,7 @@ namespace Infrastructure.Persistence
         {
             services.AddScoped<FlightRepository>();
             services.AddScoped<IFlightRepository>(provider => provider.GetRequiredService<FlightRepository>());
+            services.AddScoped<IFlightQueries>(provider => provider.GetRequiredService<FlightRepository>());
         }
     }
 }

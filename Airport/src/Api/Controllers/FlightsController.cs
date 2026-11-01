@@ -1,5 +1,7 @@
 ﻿using Api.Dtos;
-using Application.Flights.Services.Abstract;
+using Application.Common.Interfaces.Queries;
+using Application.Flights.Commands;
+using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -9,17 +11,19 @@ namespace Api.Controllers
     [ApiController]
     public class FlightsController : ControllerBase
     {
-        private readonly IFlightService _flightService;
+        private readonly ISender _flightSender;
+        private readonly IFlightQueries _flightQueries;
 
-        public FlightsController(IFlightService flightService)
+        public FlightsController(ISender sender, IFlightQueries flightQueries)
         {
-            _flightService = flightService;
+            _flightSender = sender;
+            _flightQueries = flightQueries; 
         }
 
         [HttpGet]
         public async Task<ActionResult<IReadOnlyList<FlightDto>>> GetFlights(CancellationToken cancellationToken)
         {
-            var flights = await _flightService.GetAllFlights(cancellationToken);
+            var flights = await _flightQueries.GetAll(cancellationToken);
             var dtos = flights.Select(FlightDto.FromDomainModel).ToList();
             return Ok(dtos);
         }
@@ -27,7 +31,7 @@ namespace Api.Controllers
         [HttpGet("{id:guid}")]
         public async Task<ActionResult<FlightDto>> GetFlight(Guid id, CancellationToken cancellationToken)
         {
-            var flight = await _flightService.GetFlight(id, cancellationToken);
+            var flight = await _flightQueries.GetById(id, cancellationToken);
             if (flight is null)
             {
                 return NotFound();
@@ -41,12 +45,18 @@ namespace Api.Controllers
             [FromBody] CreateFlightDto request,
             CancellationToken cancellationToken)
         {
+            var command = new CreateFlightCommand
+            {
+                FlightNumber = request.FlightNumber,
+                Destination = request.Destination,
+                DepartureTime = request.DepartureTime,
+                SeatsCount = request.SeatsCount,
+                Status = request.Status
+            };
+
             try
             {
-                var flight = await _flightService.Add(
-                    request.FlightNumber, request.Destination, request.DepartureTime,
-                    request.SeatsCount, request.Status, cancellationToken);
-
+                var flight = await _flightSender.Send(command, cancellationToken);
                 var dto = FlightDto.FromDomainModel(flight);
                 return CreatedAtAction(nameof(GetFlight), new { id = dto.Id }, dto);
             }
@@ -64,9 +74,16 @@ namespace Api.Controllers
         {
             try
             {
-                var flight = await _flightService.Update(
-                    id, request.FlightNumber, request.Destination, request.DepartureTime,
-                    request.SeatsCount, request.Status, cancellationToken);
+                var flight = await _flightSender.Send(new UpdateFlightCommand
+                {
+                    Id = id,
+                    FlightNumber = request.FlightNumber,
+                    Destination = request.Destination,
+                    DepartureTime = request.DepartureTime,
+                    SeatsCount = request.SeatsCount,
+                    Status = request.Status
+                }, cancellationToken);
+
                 if (flight is null)
                 {
                     return NotFound();
@@ -83,7 +100,7 @@ namespace Api.Controllers
         [HttpDelete("{id:guid}")]
         public async Task<ActionResult> DeleteFlight(Guid id, CancellationToken cancellationToken)
         {
-            var deleted = await _flightService.Delete(id, cancellationToken);
+            var deleted = await _flightSender.Send(new DeleteFlightCommand { Id = id }, cancellationToken);
             if (!deleted)
             {
                 return NotFound();
