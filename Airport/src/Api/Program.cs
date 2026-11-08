@@ -4,7 +4,7 @@ using Infrastructure;
 
 namespace Api
 {
-    public class Program
+    public partial class Program
     {
         public static async Task Main(string[] args)
         {
@@ -26,6 +26,9 @@ namespace Api
             app.UseCors();
             app.MapControllers();
             app.Run();
+
+
         }
     }
+    public partial class Program { }
 }
