@@ -35,4 +35,12 @@ namespace Api.Dtos
         DateTime DepartureTime,
         int SeatsCount,
         FlightStatus Status);
+
+    public record FilterFlightsDto(
+        string? FlightNumber,
+        string? Destination,
+        DateTime? DepartureDateFrom,
+        DateTime? DepartureDateTo,
+        int? SeatsCount,
+        FlightStatus? Status);
 }

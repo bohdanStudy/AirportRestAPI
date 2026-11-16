@@ -51,5 +51,14 @@ namespace Tests.Data.Flights
             150,
             FlightStatus.Scheduled
         );
+
+        public static Flight FlightToSearch() => Flight.New(
+            FlightId.New(),
+            "IJ345",
+            "Berlin",
+            new DateTime(2026, 1, 8, 12, 0, 0, DateTimeKind.Utc),
+            180,
+            FlightStatus.Scheduled
+        );
     }
 }

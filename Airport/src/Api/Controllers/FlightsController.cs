@@ -30,6 +30,23 @@ namespace Api.Controllers
             return Ok(flights.Select(FlightDto.FromDomainModel).ToList());
         }
 
+        [HttpPost("/filter")]
+        public async Task<ActionResult<IReadOnlyList<FlightDto>>> FilterFlights(
+            [FromBody] FilterFlightsDto request,
+            CancellationToken cancellationToken)
+        {
+            var flights = await _flightQueries.Filter(
+                request.FlightNumber,
+                request.Destination,
+                request.DepartureDateFrom,
+                request.DepartureDateTo,
+                request.SeatsCount,
+                request.Status,
+                cancellationToken);
+
+            return flights.Select(FlightDto.FromDomainModel).ToList();
+        }
+
         [HttpGet("{id:guid}")]
         public async Task<ActionResult<FlightDto>> GetFlight(Guid id, CancellationToken cancellationToken)
         {

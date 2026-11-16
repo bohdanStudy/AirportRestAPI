@@ -36,6 +36,51 @@ namespace Infrastructure.Persistence.Repositories
             return await _dbContext.Flights.ToListAsync(cancellationToken);
         }
 
+        public async Task<IReadOnlyList<Flight>> Filter(
+            string? flightNumber, 
+            string? destination, 
+            DateTime? departureDateFrom, 
+            DateTime? departureDateTo,
+            int? seatsCount,
+            FlightStatus? status,
+            CancellationToken cancellationToken)
+        {
+
+            var query = _dbContext.Flights.AsQueryable();
+
+            if (string.IsNullOrEmpty(flightNumber))
+            {
+                query = query.Where(f => f.FlightNumber.ToUpper().StartsWith(flightNumber.ToUpper()));
+            }
+
+            if(string.IsNullOrEmpty(destination))
+            {
+                query = query.Where(f => f.Destination.ToUpper().StartsWith(destination.ToUpper()));
+            }
+
+            if (departureDateFrom.HasValue)
+            {
+                query = query.Where(f => f.DepartureTime >= departureDateFrom.Value);
+            }
+
+            if (departureDateTo.HasValue)
+            {
+                query = query.Where(f => f.DepartureTime <= departureDateTo.Value);
+            }
+
+            if (seatsCount.HasValue)
+            {
+                query = query.Where(f => f.SeatsCount == seatsCount.Value);
+            }
+
+            if (status.HasValue)
+            {
+                query = query.Where(f => f.Status == status.Value);
+            }
+
+            return await query.ToListAsync(cancellationToken);
+        }
+
         public async Task<Option<Flight>> GetByFlightNumber(string flightNumber, CancellationToken cancellationToken)
         {
             var flight = await _dbContext.Flights
