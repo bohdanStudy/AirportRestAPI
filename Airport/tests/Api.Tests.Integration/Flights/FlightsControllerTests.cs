@@ -19,6 +19,7 @@ namespace Api.Tests.Integration.Flights
         private readonly Flight _thirdTestFlight;
         private readonly Flight _invalidTestFlight;
         private readonly Flight _flightToDelete;
+        private readonly Flight _flightToSearch;
 
         private readonly string _createFlightRoute;
         private readonly string _updateFlightRoute;
@@ -29,6 +30,7 @@ namespace Api.Tests.Integration.Flights
             _secondTestFlight = FlightsTestData.SecondTestFlight();
             _thirdTestFlight = FlightsTestData.ThirdTestFlight();
             _invalidTestFlight = FlightsTestData.InvalidFlight();
+            _flightToSearch = FlightsTestData.FlightToSearch();
             _flightToDelete = FlightsTestData.FlightToDelate();
             _createFlightRoute = "flights";
             _updateFlightRoute = $"flights/{_secondTestFlight.Id}";
@@ -38,6 +40,7 @@ namespace Api.Tests.Integration.Flights
         {
             await Context.Flights.AddAsync(_secondTestFlight);
             await Context.Flights.AddAsync(_flightToDelete);
+            await Context.Flights.AddAsync(_flightToSearch);
             await Context.SaveChangesAsync();
             Context.ChangeTracker.Clear();
         }
@@ -100,7 +103,7 @@ namespace Api.Tests.Integration.Flights
             response.IsSuccessStatusCode.Should().BeFalse();
             response.StatusCode.Should().Be(HttpStatusCode.Conflict);
 
-            var dbFlight = await Context.Flights.SingleAsync(x => x.Id == _secondTestFlight.Id);
+            var dbFlight = await Context.Flights.SingleAsync(x => x.FlightNumber == _secondTestFlight.FlightNumber);
             dbFlight.Id.Should().Be(_secondTestFlight.Id);
         }
 
@@ -145,6 +148,8 @@ namespace Api.Tests.Integration.Flights
             // Assert
             response.IsSuccessStatusCode.Should().BeFalse();
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+            var count = await Context.Flights.CountAsync();
+            count.Should().Be(3);
         }
 
         [Fact]
@@ -180,6 +185,30 @@ namespace Api.Tests.Integration.Flights
             // Assert
             response.IsSuccessStatusCode.Should().BeFalse();
             response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        }
+
+        [Fact]
+        public async Task ShouldNotUpdateFlightBecauseFlightNumberAlreadyTaken()
+        {
+            // Arrange
+            var request = new UpdateFlightDto(
+                FlightNumber: _flightToDelete.FlightNumber,
+                Destination: _thirdTestFlight.Destination,
+                DepartureTime: _thirdTestFlight.DepartureTime,
+                SeatsCount: _thirdTestFlight.SeatsCount,
+                Status: _thirdTestFlight.Status);
+
+            // Act
+            var response = await Client.PutAsJsonAsync(_updateFlightRoute, request);
+
+            // Assert
+            response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+
+            var second = await Context.Flights.SingleAsync(x => x.Id == _secondTestFlight.Id);
+            second.FlightNumber.Should().Be(_secondTestFlight.FlightNumber);
+
+            var other = await Context.Flights.SingleAsync(x => x.Id == _flightToDelete.Id);
+            other.FlightNumber.Should().Be(_flightToDelete.FlightNumber);
         }
 
         [Fact]
@@ -224,6 +253,114 @@ namespace Api.Tests.Integration.Flights
             secondFlightAfter!.DepartureTime.Should().Be(_secondTestFlight.DepartureTime);
             secondFlightAfter!.SeatsCount.Should().Be(_secondTestFlight.SeatsCount);
             secondFlightAfter!.Status.Should().Be(_secondTestFlight.Status);
+        }
+        // тести для фільтрації ----------------------------------------------------------------------------------------
+
+        [Fact]
+        public async Task ShouldFilterFlightsByFlightNumber()
+        {
+            // Arrange
+            var request = new FilterFlightsDto(
+                FlightNumber: _flightToSearch.FlightNumber,
+                Destination: null,
+                DepartureDateFrom: null,
+                DepartureDateTo: null,
+                SeatsCount: null,
+                Status: null);
+
+            // Act
+            var response = await Client.PostAsJsonAsync("/filter", request);
+
+            // Assert
+            response.IsSuccessStatusCode.Should().BeTrue();
+            var flights = await response.Content.ReadFromJsonAsync<List<FlightDto>>();
+            flights.Should().NotBeNull();
+            flights!.Should().ContainSingle();
+            flights![0].Id.Should().Be(_flightToSearch.Id.Value);
+        }
+
+        [Fact]
+        public async Task ShouldFilterFlightsByDestination()
+        {
+            // Arrange
+            var request = new FilterFlightsDto(
+                FlightNumber: null,
+                Destination: _flightToSearch.Destination,
+                DepartureDateFrom: null,
+                DepartureDateTo: null,
+                SeatsCount: null,
+                Status: null);
+            // Act
+            var response = await Client.PostAsJsonAsync("/filter", request);
+            // Assert
+            response.IsSuccessStatusCode.Should().BeTrue();
+            var flights = await response.Content.ReadFromJsonAsync<List<FlightDto>>();
+            flights.Should().NotBeNull();
+            flights!.Should().ContainSingle();
+            flights![0].Id.Should().Be(_flightToSearch.Id.Value);
+        }
+
+        [Fact]
+        public async Task ShouldFilterFlightsByDepartureDate()
+        {
+            // Arrange
+            var request = new FilterFlightsDto(
+                FlightNumber: null,
+                Destination: null,
+                DepartureDateFrom: _flightToSearch.DepartureTime.Date,
+                DepartureDateTo: null,
+                SeatsCount: null,
+                Status: null);
+            // Act
+            var response = await Client.PostAsJsonAsync("/filter", request);
+            // Assert
+            response.IsSuccessStatusCode.Should().BeTrue();
+            var flights = await response.Content.ReadFromJsonAsync<List<FlightDto>>();
+            flights.Should().NotBeNull();
+            flights!.Should().ContainSingle();
+            flights![0].Id.Should().Be(_flightToSearch.Id.Value);
+        }
+
+        [Fact]
+        public async Task ShouldFilterFlightsBySeatsCount()
+        {
+            // Arrange
+            var request = new FilterFlightsDto(
+                FlightNumber: null,
+                Destination: null,
+                DepartureDateFrom: null,
+                DepartureDateTo: null,
+                SeatsCount: _flightToSearch.SeatsCount,
+                Status: null);
+            // Act
+            var response = await Client.PostAsJsonAsync("/filter", request);
+            // Assert
+            response.IsSuccessStatusCode.Should().BeTrue();
+            var flights = await response.Content.ReadFromJsonAsync<List<FlightDto>>();
+            flights.Should().NotBeNull();
+            flights!.Should().ContainSingle();
+            flights![0].Id.Should().Be(_flightToSearch.Id.Value);
+        }
+
+        [Fact]
+        public async Task ShouldFilterFlightsByStatus()
+        {
+            // Arrange
+            var request = new FilterFlightsDto(
+                FlightNumber: null,
+                Destination: null,
+                DepartureDateFrom: null,
+                DepartureDateTo: null,
+                SeatsCount: null,
+                Status: _flightToSearch.Status);
+            // Act
+            var response = await Client.PostAsJsonAsync("/filter", request);
+            // Assert
+            response.IsSuccessStatusCode.Should().BeTrue();
+            var flights = await response.Content.ReadFromJsonAsync<List<FlightDto>>();
+            flights.Should().NotBeNull();
+            flights!.Should().ContainSingle();
+            flights![0].Id.Should().Be(_flightToSearch.Id.Value);
         }
     }
 }

@@ -48,12 +48,12 @@ namespace Infrastructure.Persistence.Repositories
 
             var query = _dbContext.Flights.AsQueryable();
 
-            if (string.IsNullOrEmpty(flightNumber))
+            if (!string.IsNullOrEmpty(flightNumber))
             {
                 query = query.Where(f => f.FlightNumber.ToUpper().StartsWith(flightNumber.ToUpper()));
             }
 
-            if(string.IsNullOrEmpty(destination))
+            if(!string.IsNullOrEmpty(destination))
             {
                 query = query.Where(f => f.Destination.ToUpper().StartsWith(destination.ToUpper()));
             }
