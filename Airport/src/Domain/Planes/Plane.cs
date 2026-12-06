@@ -11,13 +11,13 @@ namespace Domain.Planes
         public string RegistrationNumber { get; private set; }
         public int YearOfManufacture { get; private set; }
         public int Capacity { get; private set; }
-        public Brand Brand { get; private set; }
+        public string Brand { get; private set; }
         public DateTime? UpdatedAt { get; private set; }
         public DateTime CreatedAt { get; }
 
         private Plane(
             PlaneId id, string model, string registrationNumber, int yearOfManufacture,
-            int capacity, Brand brand, DateTime? updatedAt, DateTime createdAt)
+            int capacity, string brand, DateTime? updatedAt, DateTime createdAt)
         {
             Id = id;
             Model = model;
@@ -30,11 +30,11 @@ namespace Domain.Planes
         }
 
         public static Plane New(PlaneId id, string model, string registrationNumber,
-            int yearOfManufacture, int capacity, Brand brand)
+            int yearOfManufacture, int capacity, string brand)
             => new(id, model, registrationNumber,
                 yearOfManufacture, capacity, brand, null, DateTime.UtcNow);
 
-        public void UpdateDetails(string model, int yearOfManufacture, int capacity, Brand brand)
+        public void UpdateDetails(string model, int yearOfManufacture, int capacity, string brand)
         {
             Model = model;
             YearOfManufacture = yearOfManufacture;

@@ -5,7 +5,7 @@ using System.Text;
 
 namespace Domain.Pilots
 {
-    public class PilotId(Guid Value)
+    public record PilotId(Guid Value)
     {
         public static PilotId Empty() => new(Guid.Empty);
         public static PilotId New() => new(Guid.NewGuid());
