@@ -5,7 +5,7 @@ using System.Text;
 
 namespace Domain.Planes
 {
-    public class PlaneId(Guid Value)
+    public record PlaneId(Guid Value)
     {
         public static PlaneId Empty() => new(Guid.Empty);
         public static PlaneId New() => new(Guid.NewGuid());
