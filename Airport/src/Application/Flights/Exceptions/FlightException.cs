@@ -1,4 +1,6 @@
 ﻿using Domain.Flights;
+using Domain.Pilots;
+using Domain.Planes;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -32,5 +34,22 @@ namespace Application.Flights.Exceptions
     {
         public FlightUnhandledException(FlightId flightId, Exception? innerException = null)
             : base(flightId, $"Unhandled exception under id {flightId}", innerException) { }
+    }
+
+    public class FlightPilotsNotFoundException : FlightException
+    {
+        public IReadOnlyList<PilotId> MissingPilotIds { get; }
+
+        public FlightPilotsNotFoundException(IReadOnlyList<PilotId> missingPilotIds)
+            : base(FlightId.Empty(), $"Pilots not found: {string.Join(", ", missingPilotIds)}")
+        {
+            MissingPilotIds = missingPilotIds;
+        }
+    }
+
+    public class FlightPlaneNotFoundException : FlightException
+    {
+        public FlightPlaneNotFoundException(PlaneId planeId)
+            : base(FlightId.Empty(), $"Plane not found under id {planeId}") { }
     }
 }

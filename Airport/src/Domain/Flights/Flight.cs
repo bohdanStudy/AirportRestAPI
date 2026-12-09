@@ -12,7 +12,7 @@ namespace Domain.Flights
         public string FlightNumber { get; private set; }
         public string Origin { get; private set; }
         public string Destination { get; private set; }
-        public string Description { get; private set; }
+        public string? Description { get; private set; }
         public DateTime DepartureTime { get; private set; }
         public DateTime ArrivalTime { get; private set; }
         public FlightStatus Status { get; private set; }
@@ -30,7 +30,7 @@ namespace Domain.Flights
 
         private Flight(
             FlightId id, string flightNumber, string origin, string destination,
-            string description, DateTime departureTime, DateTime arrivalTime,
+            string? description, DateTime departureTime, DateTime arrivalTime,
             FlightStatus status, PlaneId planeId, FlightAttributes attributes,
             DateTime? updatedAt, DateTime createdAt)
         {
@@ -53,7 +53,7 @@ namespace Domain.Flights
             string flightNumber, 
             string origin, string 
             destination,
-            string description, 
+            string? description, 
             DateTime departureTime, 
             DateTime arrivalTime,
             FlightStatus status, 
@@ -64,7 +64,7 @@ namespace Domain.Flights
 
         public void UpdateDetails(
             string flightNumber, string origin, string destination,
-            string description, DateTime departureTime, DateTime arrivalTime,
+            string? description, DateTime departureTime, DateTime arrivalTime,
             FlightStatus status, PlaneId planeId, FlightAttributes attributes)
         {
             FlightNumber = flightNumber;

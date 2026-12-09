@@ -17,9 +17,4 @@
     <ProjectReference Include="..\Domain\Domain.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Planes\Commands\" />
-    <Folder Include="Planes\Exceptions\" />
-  </ItemGroup>
-
 </Project>

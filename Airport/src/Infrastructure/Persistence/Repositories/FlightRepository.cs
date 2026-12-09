@@ -91,7 +91,7 @@ namespace Infrastructure.Persistence.Repositories
 
         public async Task<Option<Flight>> GetById(FlightId id, CancellationToken cancellationToken)
         {
-            var flight = await _dbContext.Flights
+            var flight = await _dbContext.Flights.Include(f => f.Pilots)
                 .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
             return flight ?? Option<Flight>.None;
