@@ -25,9 +25,12 @@ namespace Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Domain.Flights.Flight", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<DateTime>("ArrivalTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("arrival_time");
 
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
@@ -39,6 +42,10 @@ namespace Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("departure_time");
 
+                    b.Property<string>("Description")
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("description");
+
                     b.Property<string>("Destination")
                         .IsRequired()
                         .HasColumnType("varchar(255)")
@@ -49,14 +56,23 @@ namespace Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(10)")
                         .HasColumnName("flight_number");
 
-                    b.Property<int>("SeatsCount")
-                        .HasColumnType("integer")
-                        .HasColumnName("seats_count");
+                    b.Property<string>("Origin")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("origin");
+
+                    b.Property<Guid>("PlaneId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("plane_id");
 
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("varchar(50)")
                         .HasColumnName("status");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
 
                     b.HasKey("Id")
                         .HasName("pk_flights");
@@ -65,7 +81,218 @@ namespace Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_flights_flight_number");
 
+                    b.HasIndex("PlaneId")
+                        .HasDatabaseName("ix_flights_plane_id");
+
                     b.ToTable("flights", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Flights.FlightAttachment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("timezone('utc', now())");
+
+                    b.Property<Guid>("FlightId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("flight_id");
+
+                    b.Property<string>("OriginalName")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("original_name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_flight_attachments");
+
+                    b.HasIndex("FlightId")
+                        .HasDatabaseName("ix_flight_attachments_flight_id");
+
+                    b.ToTable("flight_attachments", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Flights.FlightPilot", b =>
+                {
+                    b.Property<Guid>("FlightId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("flight_id");
+
+                    b.Property<Guid>("PilotId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("pilot_id");
+
+                    b.HasKey("FlightId", "PilotId")
+                        .HasName("pk_flight_pilots");
+
+                    b.HasIndex("PilotId")
+                        .HasDatabaseName("ix_flight_pilots_pilot_id");
+
+                    b.ToTable("flight_pilots", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Pilots.Pilot", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("timezone('utc', now())");
+
+                    b.Property<string>("LicenseNumber")
+                        .IsRequired()
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("license_number");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("name");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pilots");
+
+                    b.HasIndex("LicenseNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pilots_license_number");
+
+                    b.ToTable("pilots", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Planes.Plane", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Brand")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("brand");
+
+                    b.Property<int>("Capacity")
+                        .HasColumnType("integer")
+                        .HasColumnName("capacity");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("timezone('utc', now())");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("model");
+
+                    b.Property<string>("RegistrationNumber")
+                        .IsRequired()
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("registration_number");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<int>("YearOfManufacture")
+                        .HasColumnType("integer")
+                        .HasColumnName("year_of_manufacture");
+
+                    b.HasKey("Id")
+                        .HasName("pk_planes");
+
+                    b.HasIndex("RegistrationNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ix_planes_registration_number");
+
+                    b.ToTable("planes", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Flights.Flight", b =>
+                {
+                    b.HasOne("Domain.Planes.Plane", null)
+                        .WithMany()
+                        .HasForeignKey("PlaneId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_flights_planes_plane_id");
+
+                    b.OwnsOne("Domain.Flights.FlightAttributes", "Attributes", b1 =>
+                        {
+                            b1.Property<Guid>("FlightId");
+
+                            b1.Property<string>("BaggageBelt");
+
+                            b1.Property<DateTime?>("BoardingTime");
+
+                            b1.Property<int?>("DelayMinutes");
+
+                            b1.Property<string>("Gate");
+
+                            b1.Property<string>("Terminal");
+
+                            b1.HasKey("FlightId");
+
+                            b1.ToTable("flights");
+
+                            b1
+                                .ToJson("attributes")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("FlightId")
+                                .HasConstraintName("fk_flights_flights_id");
+                        });
+
+                    b.Navigation("Attributes")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Domain.Flights.FlightAttachment", b =>
+                {
+                    b.HasOne("Domain.Flights.Flight", null)
+                        .WithMany("Attachments")
+                        .HasForeignKey("FlightId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_flight_attachments_flights_flight_id");
+                });
+
+            modelBuilder.Entity("Domain.Flights.FlightPilot", b =>
+                {
+                    b.HasOne("Domain.Flights.Flight", null)
+                        .WithMany("Pilots")
+                        .HasForeignKey("FlightId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_flight_pilots_flights_flight_id");
+
+                    b.HasOne("Domain.Pilots.Pilot", null)
+                        .WithMany()
+                        .HasForeignKey("PilotId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_flight_pilots_pilots_pilot_id");
+                });
+
+            modelBuilder.Entity("Domain.Flights.Flight", b =>
+                {
+                    b.Navigation("Attachments");
+
+                    b.Navigation("Pilots");
                 });
 #pragma warning restore 612, 618
         }

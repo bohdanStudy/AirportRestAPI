@@ -33,27 +33,35 @@ namespace Infrastructure.Persistence.Repositories
 
         public async Task<IReadOnlyList<Flight>> GetAll(CancellationToken cancellationToken)
         {
-            return await _dbContext.Flights.ToListAsync(cancellationToken);
+            return await _dbContext.Flights
+                .Include(f => f.Pilots)
+                .ToListAsync(cancellationToken);
         }
 
         public async Task<IReadOnlyList<Flight>> Filter(
-            string? flightNumber, 
-            string? destination, 
-            DateTime? departureDateFrom, 
+            string? flightNumber,
+            string? origin,
+            string? destination,
+            DateTime? departureDateFrom,
             DateTime? departureDateTo,
-            int? seatsCount,
+            DateTime? arrivalDateFrom,
+            DateTime? arrivalDateTo,
             FlightStatus? status,
             CancellationToken cancellationToken)
         {
-
-            var query = _dbContext.Flights.AsQueryable();
+            var query = _dbContext.Flights.Include(f => f.Pilots).AsQueryable();
 
             if (!string.IsNullOrEmpty(flightNumber))
             {
                 query = query.Where(f => f.FlightNumber.ToUpper().StartsWith(flightNumber.ToUpper()));
             }
 
-            if(!string.IsNullOrEmpty(destination))
+            if (!string.IsNullOrEmpty(origin))
+            {
+                query = query.Where(f => f.Origin.ToUpper().StartsWith(origin.ToUpper()));
+            }
+
+            if (!string.IsNullOrEmpty(destination))
             {
                 query = query.Where(f => f.Destination.ToUpper().StartsWith(destination.ToUpper()));
             }
@@ -67,15 +75,18 @@ namespace Infrastructure.Persistence.Repositories
             {
                 query = query.Where(f => f.DepartureTime <= departureDateTo.Value);
             }
-
-            if (seatsCount.HasValue)
+            if (arrivalDateFrom.HasValue)
             {
-                query = query.Where(f => f.SeatsCount == seatsCount.Value);
+                query = query.Where(f => f.ArrivalTime >= arrivalDateFrom.Value);
+            }
+            if (arrivalDateTo.HasValue)
+            {
+                query = query.Where(f => f.ArrivalTime <= arrivalDateTo.Value);
             }
 
-            if (status.HasValue)
+            if (status != null)
             {
-                query = query.Where(f => f.Status == status.Value);
+                query = query.Where(f => f.Status == status);
             }
 
             return await query.ToListAsync(cancellationToken);
@@ -84,6 +95,7 @@ namespace Infrastructure.Persistence.Repositories
         public async Task<Option<Flight>> GetByFlightNumber(string flightNumber, CancellationToken cancellationToken)
         {
             var flight = await _dbContext.Flights
+                .Include(f => f.Pilots)
                 .FirstOrDefaultAsync(x => x.FlightNumber == flightNumber, cancellationToken);
 
             return flight ?? Option<Flight>.None;
@@ -91,7 +103,8 @@ namespace Infrastructure.Persistence.Repositories
 
         public async Task<Option<Flight>> GetById(FlightId id, CancellationToken cancellationToken)
         {
-            var flight = await _dbContext.Flights.Include(f => f.Pilots)
+            var flight = await _dbContext.Flights
+                .Include(f => f.Pilots)
                 .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
             return flight ?? Option<Flight>.None;
@@ -99,7 +112,6 @@ namespace Infrastructure.Persistence.Repositories
 
         public async Task<Flight> Update(Flight flight, CancellationToken cancellationToken)
         {
-            _dbContext.Flights.Update(flight);
             await _dbContext.SaveChangesAsync(cancellationToken);
 
             return flight;

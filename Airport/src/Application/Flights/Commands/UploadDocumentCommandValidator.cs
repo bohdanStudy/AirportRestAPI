@@ -11,6 +11,7 @@ namespace Application.Flights.Commands
         public UploadDocumentCommandValidator()
         {
             RuleFor(x => x.FlightId).NotEmpty();
+            RuleFor(x => x.OriginalName).MaximumLength(255);
             RuleFor(x => x.OriginalName)
                 .Cascade(CascadeMode.Stop)
                 .NotEmpty()

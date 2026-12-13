@@ -11,10 +11,12 @@ namespace Application.Common.Interfaces.Queries
         Task<IReadOnlyList<Flight>> GetAll(CancellationToken cancellationToken);
         Task<IReadOnlyList<Flight>> Filter(
             string? flightNumber,
+            string? origin,
             string? destination,
             DateTime? departureDateFrom,
             DateTime? departureDateTo,
-            int? seatsCount,
+            DateTime? arrivalDateFrom,
+            DateTime? arrivalDateTo,
             FlightStatus? status,
             CancellationToken cancellationToken);
         Task<Option<Flight>> GetById(FlightId id, CancellationToken cancellationToken);

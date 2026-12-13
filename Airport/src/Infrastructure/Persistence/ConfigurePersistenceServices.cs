@@ -1,4 +1,5 @@
-﻿using Application.Common.Interfaces.Queries;
+﻿using Application.Common.Interfaces;
+using Application.Common.Interfaces.Queries;
 using Application.Common.Interfaces.Repositories;
 using Infrastructure.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -41,6 +42,19 @@ namespace Infrastructure.Persistence
             services.AddScoped<FlightRepository>();
             services.AddScoped<IFlightRepository>(provider => provider.GetRequiredService<FlightRepository>());
             services.AddScoped<IFlightQueries>(provider => provider.GetRequiredService<FlightRepository>());
+
+            services.AddScoped<PilotRepository>();
+            services.AddScoped<IPilotRepository>(provider => provider.GetRequiredService<PilotRepository>());
+            services.AddScoped<IPilotQueries>(provider => provider.GetRequiredService<PilotRepository>());
+
+            services.AddScoped<PlaneRepository>();
+            services.AddScoped<IPlaneRepository>(provider => provider.GetRequiredService<PlaneRepository>());
+            services.AddScoped<IPlaneQueries>(provider => provider.GetRequiredService<PlaneRepository>());
+
+            services.AddScoped<IFlightAttachmentRepository, FlightAttachmentRepository>();
+            services.AddScoped<ITransactionManager, TransactionManager>();
+
+
         }
     }
 }

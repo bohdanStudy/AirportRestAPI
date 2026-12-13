@@ -18,7 +18,7 @@ namespace Domain.Flights
         public FlightStatus Status { get; private set; }
 
         public PlaneId PlaneId { get; private set; }
-        public FlightAttributes Attributes { get; private set; }
+        public FlightAttributes Attributes { get; private set; } = FlightAttributes.Empty();
 
         private readonly List<FlightPilot> _pilots = [];
         public IReadOnlyCollection<FlightPilot> Pilots => _pilots;
@@ -31,7 +31,7 @@ namespace Domain.Flights
         private Flight(
             FlightId id, string flightNumber, string origin, string destination,
             string? description, DateTime departureTime, DateTime arrivalTime,
-            FlightStatus status, PlaneId planeId, FlightAttributes attributes,
+            FlightStatus status, PlaneId planeId,
             DateTime? updatedAt, DateTime createdAt)
         {
             Id = id;
@@ -43,24 +43,26 @@ namespace Domain.Flights
             ArrivalTime = arrivalTime;
             Status = status;
             PlaneId = planeId;
-            Attributes = attributes;
             UpdatedAt = updatedAt;
             CreatedAt = createdAt;
         }
 
         public static Flight New(
-            FlightId id, 
-            string flightNumber, 
-            string origin, string 
+            FlightId id,
+            string flightNumber,
+            string origin, string
             destination,
-            string? description, 
-            DateTime departureTime, 
+            string? description,
+            DateTime departureTime,
             DateTime arrivalTime,
-            FlightStatus status, 
-            PlaneId planeId, 
-            FlightAttributes attributes) =>new(id, flightNumber, origin, destination, 
-                description, departureTime, arrivalTime, status, 
-                planeId, Normalize(attributes), null, DateTime.UtcNow);
+            FlightStatus status,
+            PlaneId planeId,
+            FlightAttributes attributes) => new(id, flightNumber, origin, destination,
+                description, ToUtc(departureTime), ToUtc(arrivalTime), status,
+                planeId, null, DateTime.UtcNow)
+            {
+                Attributes = Normalize(attributes)
+            };
 
         public void UpdateDetails(
             string flightNumber, string origin, string destination,
@@ -71,8 +73,8 @@ namespace Domain.Flights
             Origin = origin;
             Destination = destination;
             Description = description;
-            DepartureTime = departureTime;
-            ArrivalTime = arrivalTime;
+            DepartureTime = ToUtc(departureTime);
+            ArrivalTime = ToUtc(arrivalTime);
             Status = status;
             PlaneId = planeId;
             Attributes = Normalize(attributes);
@@ -115,6 +117,7 @@ namespace Domain.Flights
                     _pilots.Add(FlightPilot.New(Id, pilotId));
                 }
             }
+            UpdatedAt = DateTime.UtcNow;
         }
 
         public void AddAttachment(FlightAttachment attachment)

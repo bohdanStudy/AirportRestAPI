@@ -24,44 +24,65 @@ namespace Application.Flights.Commands
         private readonly IFlightRepository _flightRepository;
         private readonly IFlightAttachmentRepository _flightAttachmentRepository;
         private readonly IFileStorage _fileStorage;
+        private readonly ITransactionManager _transactionManager;
 
-        public UploadDocumentCommandHandler(IFlightRepository flightRepository, IFlightAttachmentRepository flightAttachmentRepository, IFileStorage fileStorage)
+        public UploadDocumentCommandHandler(
+            IFlightRepository flightRepository, 
+            IFlightAttachmentRepository flightAttachmentRepository, 
+            IFileStorage fileStorage, 
+            ITransactionManager transactionManager)
         {
             _flightRepository = flightRepository;
             _flightAttachmentRepository = flightAttachmentRepository;
             _fileStorage = fileStorage;
+            _transactionManager = transactionManager;
         }
         public async Task<Either<FlightException, FlightAttachment>> Handle(
             UploadDocumentCommand request,
             CancellationToken cancellationToken)
         {
-            var flightId = new FlightId(request.FlightId);
-            var flight = await _flightRepository.GetById(flightId, cancellationToken);
+            try
+            {
+                var flightId = new FlightId(request.FlightId);
+                var flight = await _flightRepository.GetById(flightId, cancellationToken);
 
-            return await flight.MatchAsync(
-                f => UploadEntity(f.Id, request, cancellationToken),
-                () => new FlightNotFoundException(flightId));
+                return await flight.MatchAsync(
+                    f => UploadEntity(f.Id, request, cancellationToken),
+                    () => new FlightNotFoundException(flightId));
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception exception)
+            {
+                return new FlightUnhandledException(new FlightId(request.FlightId), exception);
+            }
         }
 
         private async Task<Either<FlightException, FlightAttachment>> UploadEntity(
-            FlightId flightId,
-            UploadDocumentCommand request,
-            CancellationToken cancellationToken)
+            FlightId flightId, UploadDocumentCommand request, CancellationToken cancellationToken)
         {
+            await using var transaction = await _transactionManager.BeginAsync(cancellationToken);
             try
             {
                 var attachment = FlightAttachment.New(
-                    FlightAttachmentId.New(),
-                    request.OriginalName,
-                    flightId);
+                    FlightAttachmentId.New(), request.OriginalName, flightId);
 
                 await _flightAttachmentRepository.Add(attachment, cancellationToken);
                 await _fileStorage.UploadAsync(request.Content, attachment.FilePath, cancellationToken);
 
+                await transaction.CommitAsync(cancellationToken);
                 return attachment;
+            }
+            catch (OperationCanceledException)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                throw;
             }
             catch (Exception exception)
             {
+                await transaction.RollbackAsync(cancellationToken);
                 return new FlightUnhandledException(flightId, exception);
             }
         }

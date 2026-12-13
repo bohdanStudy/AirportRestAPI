@@ -1,4 +1,6 @@
 ﻿using Domain.Flights;
+using Domain.Pilots;
+using Domain.Planes;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -14,6 +16,10 @@ namespace Infrastructure.Persistence
         }
 
         public DbSet<Flight> Flights { get; init; }
+        public DbSet<FlightAttachment> FlightAttachments { get; init; }
+        public DbSet<FlightPilot> FlightPilots { get; init; }
+        public DbSet<Pilot> Pilots { get; init; }
+        public DbSet<Plane> Planes { get; init; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
