@@ -10,6 +10,8 @@ namespace Domain.Flights
         public FlightId FlightId { get; }
         public PilotId PilotId { get; }
 
+        public Pilot? Pilot { get; } = null;
+
         private FlightPilot(FlightId flightId, PilotId pilotId)
         {
             FlightId = flightId;

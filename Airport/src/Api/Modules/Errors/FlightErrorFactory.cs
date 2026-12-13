@@ -13,6 +13,8 @@ namespace Api.Modules.Errors
                 {
                     FlightAlreadyExistsException => StatusCodes.Status409Conflict,
                     FlightNotFoundException => StatusCodes.Status404NotFound,
+                    FlightPilotsNotFoundException => StatusCodes.Status404NotFound,
+                    FlightPlaneNotFoundException => StatusCodes.Status404NotFound,
                     FlightUnhandledException => StatusCodes.Status500InternalServerError,
                     _ => throw new NotImplementedException("Flight error handler is not implemented.")
                 }

@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261213081009_Initial")]
+    [Migration("20261213184140_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
@@ -283,12 +283,14 @@ namespace Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_flight_pilots_flights_flight_id");
 
-                    b.HasOne("Domain.Pilots.Pilot", null)
+                    b.HasOne("Domain.Pilots.Pilot", "Pilot")
                         .WithMany()
                         .HasForeignKey("PilotId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_flight_pilots_pilots_pilot_id");
+
+                    b.Navigation("Pilot");
                 });
 
             modelBuilder.Entity("Domain.Flights.Flight", b =>

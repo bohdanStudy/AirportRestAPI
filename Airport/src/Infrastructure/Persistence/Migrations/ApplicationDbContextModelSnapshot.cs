@@ -280,12 +280,14 @@ namespace Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_flight_pilots_flights_flight_id");
 
-                    b.HasOne("Domain.Pilots.Pilot", null)
+                    b.HasOne("Domain.Pilots.Pilot", "Pilot")
                         .WithMany()
                         .HasForeignKey("PilotId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_flight_pilots_pilots_pilot_id");
+
+                    b.Navigation("Pilot");
                 });
 
             modelBuilder.Entity("Domain.Flights.Flight", b =>

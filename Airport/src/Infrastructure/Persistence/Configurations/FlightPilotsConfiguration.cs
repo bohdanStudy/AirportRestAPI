@@ -24,7 +24,7 @@ namespace Infrastructure.Persistence.Configurations
 
             builder.Property(x => x.PilotId).HasConversion(x => x.Value, x => new PilotId(x));
 
-            builder.HasOne<Pilot>()
+            builder.HasOne(x => x.Pilot)
                 .WithMany()
                 .HasForeignKey(x => x.PilotId)
                 .OnDelete(DeleteBehavior.Restrict)

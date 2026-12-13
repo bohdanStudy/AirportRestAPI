@@ -35,6 +35,7 @@ namespace Infrastructure.Persistence.Repositories
         {
             return await _dbContext.Flights
                 .Include(f => f.Pilots)
+                .ThenInclude(fp => fp.Pilot)
                 .ToListAsync(cancellationToken);
         }
 
@@ -49,7 +50,7 @@ namespace Infrastructure.Persistence.Repositories
             FlightStatus? status,
             CancellationToken cancellationToken)
         {
-            var query = _dbContext.Flights.Include(f => f.Pilots).AsQueryable();
+            var query = _dbContext.Flights.Include(f => f.Pilots).ThenInclude(fp => fp.Pilot).AsQueryable();
 
             if (!string.IsNullOrEmpty(flightNumber))
             {
@@ -96,6 +97,7 @@ namespace Infrastructure.Persistence.Repositories
         {
             var flight = await _dbContext.Flights
                 .Include(f => f.Pilots)
+                .ThenInclude(fp => fp.Pilot)
                 .FirstOrDefaultAsync(x => x.FlightNumber == flightNumber, cancellationToken);
 
             return flight ?? Option<Flight>.None;
@@ -105,6 +107,7 @@ namespace Infrastructure.Persistence.Repositories
         {
             var flight = await _dbContext.Flights
                 .Include(f => f.Pilots)
+                .ThenInclude(fp => fp.Pilot)
                 .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
             return flight ?? Option<Flight>.None;

@@ -8,6 +8,12 @@ namespace Api.Modules
         {
             services.AddControllers(options => options.Filters.Add<ValidationExceptionFilter>());
             services.AddCors();
+
+            services.AddControllers(options =>
+            {
+                options.Filters.Add<ValidationExceptionFilter>();
+                options.Filters.Add<EmptyGuidFilter>();
+            });
         }
         private static void AddCors(this IServiceCollection services)
         {
