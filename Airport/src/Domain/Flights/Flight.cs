@@ -117,7 +117,6 @@ namespace Domain.Flights
                     _pilots.Add(FlightPilot.New(Id, pilotId));
                 }
             }
-            UpdatedAt = DateTime.UtcNow;
         }
 
         public void AddAttachment(FlightAttachment attachment)

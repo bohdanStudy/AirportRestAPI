@@ -13,10 +13,14 @@ namespace Tests.Common
     {
         protected readonly ApplicationDbContext Context;
         protected readonly HttpClient Client;
+        protected readonly InMemoryEmailSendingService EmailSendingService;
+
         protected BaseIntegrationTest(IntegrationTestWebFactory factory)
         {
             var scope = factory.Services.CreateScope();
             Context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            EmailSendingService = factory.EmailSendingService;
+
             Client = factory.WithWebHostBuilderMock().CreateClient(new WebApplicationFactoryClientOptions
             {
                 AllowAutoRedirect = false

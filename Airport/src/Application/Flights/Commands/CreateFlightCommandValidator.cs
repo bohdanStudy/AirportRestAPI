@@ -10,7 +10,7 @@ namespace Application.Flights.Commands
     {
         public CreateFlightCommandValidator()
         {
-            RuleFor(x => x.FlightNumber).NotEmpty().MaximumLength(10);
+            RuleFor(x => x.FlightNumber).NotEmpty().MinimumLength(3).MaximumLength(10);
             RuleFor(x => x.Origin).NotEmpty().MaximumLength(255);
             RuleFor(x => x.Destination).NotEmpty().MaximumLength(255);
             RuleFor(x => x.Description).MinimumLength(3).MaximumLength(500);
